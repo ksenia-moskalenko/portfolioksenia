@@ -232,7 +232,7 @@ const host=document.querySelector('.hero-image'), img=host.querySelector('img');
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;filter:grayscale(1);';
+renderer.domElement.style.cssText='position:absolute;left:-40%;top:-25%;width:180%;height:150%;touch-action:pan-y;filter:grayscale(1);';
 host.style.pointerEvents='auto';
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(35,1,.1,20);
 const nx=40,ny=60, W=.8,H=1.24;
@@ -249,7 +249,7 @@ for(let i=0;i<pos.count;i++){const v=new THREE.Vector3().fromBufferAttribute(pos
 const pinned=i=>i===0||i===nx;
 function link(a,b,k){links.push([a,b,rest[a].distanceTo(rest[b]),k]);}
 for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){let i=y*(nx+1)+x;if(x<nx)link(i,i+1,1);if(y<ny)link(i,i+nx+1,1);if(x<nx&&y<ny){link(i,i+nx+2,.65);link(i+1,i+nx+1,.65);}if(x<nx-1)link(i,i+2,.12);if(y<ny-1)link(i,i+2*(nx+1),.12);}
-function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=Math.max(H,W/camera.aspect)/(.84*2*Math.tan(THREE.MathUtils.degToRad(17.5)));camera.updateProjectionMatrix();}
+function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(Math.round(w*1.8),Math.round(h*1.5),false);camera.aspect=w*1.8/(h*1.5);camera.position.z=Math.max(H,W/(w/h))*1.5/(.84*2*Math.tan(THREE.MathUtils.degToRad(17.5)));camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(host);resize();
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),pointer=new THREE.Vector3(),start=new THREE.Vector3(),delta=new THREE.Vector3();let grab=-1,weights=[],active=false,hover=false;
 function locate(e){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);ray.ray.intersectPlane(plane,pointer);}
