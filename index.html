@@ -12,6 +12,51 @@
     />
     <link rel="stylesheet" href="stylesheets/style.css" />
     <script defer src="javascripts/scripts.js"></script>
+  <style>
+body {background:#101010;}
+.hero {height:52vw;min-height:0;}
+.hero-image {width:46.7%;}
+.hero-title {top:29.5vw;height:22vw;font-size:26vw;line-height:.9;padding:0;z-index:3;}
+.title-part:first-child {left:0;}
+.title-part:last-child {right:0;}
+.projects {height:auto;margin-top:0;}
+.projects-sticky {position:relative;height:auto;overflow:visible;isolation:auto;}
+.project-list {height:108vw;transform:none!important;}
+.project {height:auto;pointer-events:none;}
+.project-link {pointer-events:auto;gap:0;line-height:1.08;font-size:clamp(14px,1.65vw,24px);}
+.project-num {font-size:clamp(14px,1.65vw,24px);}
+.project[data-index="1"] .project-num {top:0;left:30.5%;}
+.project[data-index="1"] .project-link {top:2.7vw;left:35.2%;}
+.project[data-index="2"] .project-num {top:15.5vw;left:50%;}
+.project[data-index="2"] .project-link {top:19vw;left:54.6%;}
+.project[data-index="3"] .project-num {top:25vw;left:26.2%;}
+.project[data-index="3"] .project-link {top:28vw;left:29.8%;}
+.project[data-index="4"] .project-num {top:40vw;left:60%;}
+.project[data-index="4"] .project-link {top:43vw;left:64%;}
+.project[data-index="5"] .project-num {top:54vw;left:36%;}
+.project[data-index="5"] .project-link {top:57vw;left:40%;}
+.project[data-index="6"] .project-num {top:68vw;left:20%;}
+.project[data-index="6"] .project-link {top:71vw;left:24%;}
+.project[data-index="7"] .project-num {top:82vw;left:59%;}
+.project[data-index="7"] .project-link {top:85vw;left:63%;}
+.what-i-do,.contact {display:grid;grid-template-columns:33vw 18vw;justify-content:start;align-items:end;gap:2vw;padding:0 0 0 42vw;margin:0;}
+.big-heading {font-size:15vw;line-height:.9;transform:scaleX(.43)!important;transform-origin:left bottom;width:max-content;}
+.side-list {font-size:clamp(14px,1.65vw,24px);line-height:1.08;gap:0;padding-bottom:1vw;}
+.contact {padding-bottom:2vw;}
+.nav {top:2vw;right:2.8vw;font-size:clamp(14px,1.65vw,24px);}
+@media(max-width:600px){
+.hero {height:65vw;}
+.hero-image {width:60%;}
+.hero-title {top:36vw;}
+.project-list {height:auto;display:flex;flex-direction:column;gap:28px;padding:0 5vw 65px;}
+.project {position:relative;display:flex;gap:12px;align-items:flex-start;}
+.project:nth-child(even){padding-left:12vw;}
+.project .project-num,.project .project-link {position:static;}
+.project-link {max-width:75%;}
+.what-i-do,.contact {padding-left:12vw;grid-template-columns:48vw 30vw;gap:3vw;}
+.big-heading {font-size:21vw;}
+}
+</style>
   </head>
   <body>
     <!-- Кастомный курсор -->
@@ -45,7 +90,6 @@
             <a
               href="#"
               class="project-link"
-              data-scramble
               data-image="img1.jpg"
             >
               <span class="project-name">NSStudio (student project)</span>
@@ -59,7 +103,6 @@
             <a
               href="#"
               class="project-link"
-              data-scramble
               data-image="img2.jpg"
             >
               <span class="project-name"
@@ -75,7 +118,6 @@
             <a
               href="#"
               class="project-link"
-              data-scramble
               data-image="img3.jpg"
             >
               <span class="project-name">«NeuroSound» (student project)</span>
@@ -89,7 +131,6 @@
             <a
               href="#"
               class="project-link"
-              data-scramble
               data-image="img4.jpg"
             >
               <span class="project-name">NSHouse (student project) </span>
@@ -103,7 +144,6 @@
             <a
               href="#"
               class="project-link"
-              data-scramble
               data-image="img5.jpg"
             >
               <span class="project-name">NSStudio (student project) </span>
@@ -117,7 +157,6 @@
             <a
               href="#"
               class="project-link"
-              data-scramble
               data-image="img6.jpg"
             >
               <span class="project-name">ГЛЕЙС (student project) </span>
@@ -131,7 +170,6 @@
             <a
               href="#"
               class="project-link"
-              data-scramble
               data-image="img7.jpg"
             >
               <span class="project-name">ГЛЕЙС (student project) </span>
@@ -169,6 +207,21 @@
       <div class="hover-image-inner"></div>
     </div>
 
-    <script src="script.js"></script>
+    <script>
+window.addEventListener('DOMContentLoaded', () => {
+ const title=document.querySelector('.hero-title');
+ const parts=[...title.querySelectorAll('.title-part')];
+ function fitReference(){
+  title.style.transform='none';
+  const widths=parts.map(p=>p.offsetWidth);
+  const scale=title.clientWidth/widths.reduce((a,b)=>a+b,0);
+  parts.forEach(p=>p.style.transform='scaleX('+scale+')');
+ }
+ window.addEventListener('scroll',()=>requestAnimationFrame(fitReference),{passive:true});
+ window.addEventListener('resize',fitReference);
+ document.fonts.ready.then(fitReference);
+ fitReference();
+});
+</script>
   </body>
 </html>
