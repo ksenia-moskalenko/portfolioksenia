@@ -62,11 +62,8 @@ html, body {background:#0D0D0D;}
 body {font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;}
 .nav,.project-num,.project-link,.project-name,.project-date,.project-type,.side-list {font-weight:300;}
 .hero-title,.big-heading {font-family:Manrope,Arial,sans-serif;font-weight:800;}
-.nav {position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1.3fr .6fr .7fr 1fr;gap:24px;padding:28px max(24px,13.6vw) 0;font-size:clamp(14px,1.5vw,22px);line-height:1.22;white-space:nowrap;pointer-events:none;}
-.nav a,.nav span[data-scramble]{pointer-events:auto;}
-.nav .about-link{position:absolute;right:40px;top:28px;font-size:18px;display:flex;gap:12px;align-items:center;}
-.nav .arrow{font-size:1.6em;line-height:1;}
-@media(max-width:750px){.nav{grid-template-columns:1fr 1fr;gap:18px;padding:20px;font-size:14px;}.nav .about-link{right:20px;top:20px;}}
+.nav {position:fixed;top:28px;right:40px;left:auto;display:flex;gap:22px;padding:0;font-size:18px;line-height:1.3;pointer-events:auto;}
+@media(max-width:750px){.nav{top:20px;right:20px;font-size:14px;}}
 </style>
   </head>
   <body>
@@ -75,10 +72,8 @@ body {font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;}
 
     <!-- Навигация -->
     <header class="nav">
-<div><span data-scramble>Moscalenko Ksenia</span></div>
-<div><a href="mailto:email@example.com" data-scramble>email</a><br><a href="https://t.me/" data-scramble>telegram</a></div>
-<div><a href="https://instagram.com/" data-scramble>instagram</a><br><a href="https://pinterest.com/" data-scramble>pinterest</a></div>
-<a href="about.html" class="nav-link about-link"><span data-scramble>about</span><span class="arrow" aria-hidden="true">→</span></a>
+<a href="about.html" class="nav-link" data-scramble>about</a>
+<a href="#contact" class="nav-link" data-scramble>contact</a>
 </header>
 
     <!-- HERO -->
