@@ -16,7 +16,7 @@
 html, body {background:#0D0D0D;}
 .hero {height:52vw;min-height:0;}
 .hero-image {width:46.7%;}
-.hero-title {top:29.5vw;height:22vw;font-size:26vw;line-height:.9;padding:0;z-index:3;}
+.hero-title {top:calc(29.5vw - 20px);height:22vw;font-size:26vw;line-height:.9;padding:0;z-index:3;}
 .title-part:first-child {left:0;}
 .title-part:last-child {right:0;}
 .projects {height:auto;margin-top:0;}
@@ -47,7 +47,7 @@ html, body {background:#0D0D0D;}
 @media(max-width:600px){
 .hero {height:65vw;}
 .hero-image {width:60%;}
-.hero-title {top:36vw;}
+.hero-title {top:calc(36vw - 20px);}
 .project-list {height:auto;display:flex;flex-direction:column;gap:28px;padding:0 5vw 65px;}
 .project {position:relative;display:flex;gap:12px;align-items:flex-start;}
 .project:nth-child(even){padding-left:12vw;}
