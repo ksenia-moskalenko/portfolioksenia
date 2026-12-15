@@ -230,37 +230,39 @@ const host=document.querySelector('.hero-image'), img=host.querySelector('img');
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
-const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-.5,.5,.5,-.5,.1,10);
-camera.position.z=3;
-const geometry=new THREE.PlaneGeometry(.94,.94,64,96);
+renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;filter:grayscale(1);';
+host.style.pointerEvents='auto';
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(35,1,.1,20);
+const nx=40,ny=60, W=.8,H=1.24;
+const geometry=new THREE.PlaneGeometry(W,H,nx,ny);
 const texture=await new THREE.TextureLoader().loadAsync(img.src);
 texture.colorSpace=THREE.SRGBColorSpace;
-const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});
+const material=new THREE.MeshStandardMaterial({map:texture,side:THREE.DoubleSide,roughness:1,metalness:0});
 scene.add(new THREE.Mesh(geometry,material));
+scene.add(new THREE.AmbientLight(0xffffff,1.35));
+const light=new THREE.DirectionalLight(0xffffff,1.65);light.position.set(-2,3,4);scene.add(light);
 host.append(renderer.domElement);img.style.visibility='hidden';
-const pos=geometry.attributes.position, base=pos.array.slice();
-let mx=0,my=0,tx=0,ty=0,strength=0,target=0;
-function resize(){renderer.setSize(host.clientWidth,host.clientHeight,false);}
+const pos=geometry.attributes.position, p=[],old=[],rest=[],links=[];
+for(let i=0;i<pos.count;i++){const v=new THREE.Vector3().fromBufferAttribute(pos,i);rest.push(v.clone());v.y-=.035*(1-(v.x/(W/2))**2);v.z=.009*Math.sin(v.x*24)*Math.sin((H/2-v.y)*3);p.push(v);old.push(v.clone());}
+const pinned=i=>i===0||i===nx;
+function link(a,b,k){links.push([a,b,rest[a].distanceTo(rest[b]),k]);}
+for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){let i=y*(nx+1)+x;if(x<nx)link(i,i+1,1);if(y<ny)link(i,i+nx+1,1);if(x<nx&&y<ny){link(i,i+nx+2,.65);link(i+1,i+nx+1,.65);}if(x<nx-1)link(i,i+2,.12);if(y<ny-1)link(i,i+2*(nx+1),.12);}
+function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=Math.max(H,W/camera.aspect)/(.84*2*Math.tan(THREE.MathUtils.degToRad(17.5)));camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(host);resize();
-window.addEventListener('pointermove',e=>{
- const r=host.getBoundingClientRect();
- tx=(e.clientX-r.left)/r.width-.5;ty=.5-(e.clientY-r.top)/r.height;
- target=Math.abs(tx)<.55&&Math.abs(ty)<.55?1:0;
-});
-window.addEventListener('blur',()=>target=0);
-function frame(t){
- mx+=(tx-mx)*.09;my+=(ty-my)*.09;strength+=(target-strength)*.055;
- for(let i=0;i<pos.count;i++){
- const x=base[i*3],y=base[i*3+1],u=x/.47,v=(y+.47)/.94;
- const sag=.038*(1-u*u)*v;
- const d=(x-mx)**2+(y-my)**2;
- const wave=Math.exp(-d*13)*strength;
- const edge=Math.max(0,1-u*u);
- pos.setXYZ(i,x+wave*.045*Math.sin((y-my)*9)*edge,y-sag+wave*.055*Math.sin((x-mx)*8+t*.001)*edge,0);
- }
- pos.needsUpdate=true;renderer.render(scene,camera);requestAnimationFrame(frame);
+const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),pointer=new THREE.Vector3(),start=new THREE.Vector3(),delta=new THREE.Vector3();let grab=-1,weights=[],active=false,hover=false;
+function locate(e){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);ray.ray.intersectPlane(plane,pointer);}
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;locate(e);let best=.12;grab=-1;for(let i=0;i<p.length;i++){if(pinned(i))continue;const d=Math.hypot(p[i].x-pointer.x,p[i].y-pointer.y);if(d<best){best=d;grab=i;}}if(grab<0)return;active=true;start.copy(pointer);weights=p.map(v=>Math.exp(-(v.distanceTo(p[grab])**2)/.018));renderer.domElement.setPointerCapture(e.pointerId);e.preventDefault();});
+renderer.domElement.addEventListener('pointermove',e=>{locate(e);hover=true;});
+renderer.domElement.addEventListener('pointerleave',()=>hover=false);
+function release(){active=false;grab=-1;}
+renderer.domElement.addEventListener('pointerup',release);renderer.domElement.addEventListener('pointercancel',release);renderer.domElement.addEventListener('lostpointercapture',release);
+let last=0,acc=0;const dt=1/90;
+function step(t){
+for(let i=0;i<p.length;i++){if(pinned(i)){p[i].copy(rest[i]);old[i].copy(rest[i]);continue;}const v=p[i],o=old[i],vx=(v.x-o.x)*.965,vy=(v.y-o.y)*.965,vz=(v.z-o.z)*.965;o.copy(v);v.x+=vx;v.y+=vy-.7*dt*dt;v.z+=vz+(.13*Math.sin(t*1.7+v.y*5+v.x*8)-v.z*.35)*dt*dt;if(hover&&!active){const d=(v.x-pointer.x)**2+(v.y-pointer.y)**2;v.z+=.5*Math.exp(-d*45)*dt*dt;}}
+if(active&&grab>=0){delta.copy(pointer).sub(start);const target=rest[grab].clone().add(delta);target.z=.18+Math.min(.22,delta.length()*.45);const g=p[grab];const dx=(target.x-g.x)*.18,dy=(target.y-g.y)*.18,dz=(target.z-g.z)*.18;for(let i=0;i<p.length;i++)if(!pinned(i)){const w=weights[i];p[i].x+=dx*w;p[i].y+=dy*w;p[i].z+=dz*w;}}
+for(let iter=0;iter<7;iter++)for(const [a,b,len,k] of links){const A=p[a],B=p[b],x=B.x-A.x,y=B.y-A.y,z=B.z-A.z,d=Math.hypot(x,y,z);if(d<1e-8)continue;const wa=pinned(a)?0:1,wb=pinned(b)?0:1;if(!wa&&!wb)continue;const f=(d-len)/d*k/(wa+wb);A.x+=x*f*wa;A.y+=y*f*wa;A.z+=z*f*wa;B.x-=x*f*wb;B.y-=y*f*wb;B.z-=z*f*wb;}
 }
+function frame(ms){const t=ms*.001;acc+=Math.min(.045,last?t-last:dt);last=t;while(acc>=dt){step(t);acc-=dt;}for(let i=0;i<p.length;i++)pos.setXYZ(i,p[i].x,p[i].y,p[i].z);pos.needsUpdate=true;geometry.computeVertexNormals();renderer.render(scene,camera);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 }
 </script>
