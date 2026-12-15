@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="stylesheets/style.css" />
     <script defer src="javascripts/scripts.js"></script>
   <style>
-body {background:#101010;}
+html, body {background:#0D0D0D;}
 .hero {height:52vw;min-height:0;}
 .hero-image {width:46.7%;}
 .hero-title {top:29.5vw;height:22vw;font-size:26vw;line-height:.9;padding:0;z-index:3;}
@@ -215,7 +215,8 @@ window.addEventListener('DOMContentLoaded', () => {
   title.style.transform='none';
   const widths=parts.map(p=>p.offsetWidth);
   const scale=title.clientWidth/widths.reduce((a,b)=>a+b,0);
-  parts.forEach(p=>p.style.transform='scaleX('+scale+')');
+  const progress=window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * .65)));
+  parts.forEach(p=>p.style.transform='scaleX('+scale+') scaleY('+(1+progress*.15)+')');
  }
  window.addEventListener('scroll',()=>requestAnimationFrame(fitReference),{passive:true});
  window.addEventListener('resize',fitReference);
