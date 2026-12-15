@@ -15,11 +15,11 @@
     <script defer src="javascripts/scripts.js"></script>
   <style>
 html, body {background:#0D0D0D;}
-.hero {height:52vw;min-height:0;}
+.hero {height:100svh;min-height:0;}
 .hero-image {width:46.7%;}
-.hero-title {pointer-events:none;top:calc(29.5vw - 20px);height:22vw;font-size:26vw;line-height:.9;padding:0;z-index:3;}
+.hero-title {pointer-events:none;top:auto;bottom:0;height:.9em;font-family:Manrope,Arial,sans-serif;font-size:clamp(80px,18vw,300px);line-height:.9;padding:0;z-index:3;}
 .title-part:first-child {left:0;}
-.title-part:last-child {right:0;}
+.title-part:last-child {right:auto;left:0;width:max-content;transform-origin:left top;}
 .projects {height:auto;margin-top:0;pointer-events:none;}
 .projects-sticky,.project-list {pointer-events:none;}
 .project-link {pointer-events:auto;}
@@ -48,9 +48,9 @@ html, body {background:#0D0D0D;}
 .contact {padding-bottom:2vw;}
 .nav {top:2vw;right:2.8vw;font-size:clamp(14px,1.65vw,24px);}
 @media(max-width:600px){
-.hero {height:65vw;}
+.hero {height:100svh;}
 .hero-image {width:60%;}
-.hero-title {top:calc(36vw - 20px);}
+.hero-title {top:auto;bottom:0;}
 .project-list {height:auto;display:flex;flex-direction:column;gap:28px;padding:0 5vw 65px;}
 .project {position:relative;display:flex;gap:12px;align-items:flex-start;}
 .project:nth-child(even){padding-left:12vw;}
@@ -61,7 +61,12 @@ html, body {background:#0D0D0D;}
 }
 body {font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;}
 .nav,.project-num,.project-link,.project-name,.project-date,.project-type,.side-list {font-weight:300;}
-.hero-title,.big-heading {font-family:var(--font-sans);font-weight:800;}
+.hero-title,.big-heading {font-family:Manrope,Arial,sans-serif;font-weight:800;}
+.nav {position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1.3fr .6fr .7fr 1fr;gap:24px;padding:28px max(24px,13.6vw) 0;font-size:clamp(14px,1.5vw,22px);line-height:1.22;white-space:nowrap;pointer-events:none;}
+.nav a,.nav span[data-scramble]{pointer-events:auto;}
+.nav .about-link{position:absolute;right:40px;top:28px;font-size:18px;display:flex;gap:12px;align-items:center;}
+.nav .arrow{font-size:1.6em;line-height:1;}
+@media(max-width:750px){.nav{grid-template-columns:1fr 1fr;gap:18px;padding:20px;font-size:14px;}.nav .about-link{right:20px;top:20px;}}
 </style>
   </head>
   <body>
@@ -70,9 +75,11 @@ body {font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;}
 
     <!-- Навигация -->
     <header class="nav">
-      <a href="about.html" class="nav-link" data-scramble>about</a>
-      <a href="#contact" class="nav-link" data-scramble>contact</a>
-    </header>
+<div><span data-scramble>Moscalenko Ksenia</span></div>
+<div><a href="mailto:email@example.com" data-scramble>email</a><br><a href="https://t.me/" data-scramble>telegram</a></div>
+<div><a href="https://instagram.com/" data-scramble>instagram</a><br><a href="https://pinterest.com/" data-scramble>pinterest</a></div>
+<a href="about.html" class="nav-link about-link"><span data-scramble>about</span><span class="arrow" aria-hidden="true">→</span></a>
+</header>
 
     <!-- HERO -->
     <section class="hero">
@@ -81,8 +88,7 @@ body {font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;}
       </div>
 
       <h1 class="hero-title">
-        <span class="title-part">KSENIA</span>
-        <span class="title-part">MOSKALENKO</span>
+        <span class="title-part">KSENIA MOSKALENKO</span>
       </h1>
     </section>
 
@@ -220,7 +226,7 @@ window.addEventListener('DOMContentLoaded', () => {
  function fitReference(){
   title.style.transform='none';
   const widths=parts.map(p=>p.offsetWidth);
-  const scale=title.clientWidth/widths.reduce((a,b)=>a+b,0);
+  const scale=(title.clientWidth-8)/widths.reduce((a,b)=>a+b,0);
   const progress=window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * .65)));
   parts.forEach(p=>p.style.transform='scaleX('+scale+') scaleY('+(1+progress*.15)+')');
  }
