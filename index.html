@@ -16,10 +16,12 @@
 html, body {background:#0D0D0D;}
 .hero {height:52vw;min-height:0;}
 .hero-image {width:46.7%;}
-.hero-title {top:calc(29.5vw - 20px);height:22vw;font-size:26vw;line-height:.9;padding:0;z-index:3;}
+.hero-title {pointer-events:none;top:calc(29.5vw - 20px);height:22vw;font-size:26vw;line-height:.9;padding:0;z-index:3;}
 .title-part:first-child {left:0;}
 .title-part:last-child {right:0;}
-.projects {height:auto;margin-top:0;}
+.projects {height:auto;margin-top:0;pointer-events:none;}
+.projects-sticky,.project-list {pointer-events:none;}
+.project-link {pointer-events:auto;}
 .projects-sticky {position:relative;height:auto;overflow:visible;isolation:auto;}
 .project-list {height:108vw;transform:none!important;}
 .project {height:auto;pointer-events:none;}
