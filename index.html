@@ -224,5 +224,45 @@ window.addEventListener('DOMContentLoaded', () => {
  fitReference();
 });
 </script>
-  </body>
+  <script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.querySelector('.hero-image'), img=host.querySelector('img');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-.5,.5,.5,-.5,.1,10);
+camera.position.z=3;
+const geometry=new THREE.PlaneGeometry(.94,.94,64,96);
+const texture=await new THREE.TextureLoader().loadAsync(img.src);
+texture.colorSpace=THREE.SRGBColorSpace;
+const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});
+scene.add(new THREE.Mesh(geometry,material));
+host.append(renderer.domElement);img.style.visibility='hidden';
+const pos=geometry.attributes.position, base=pos.array.slice();
+let mx=0,my=0,tx=0,ty=0,strength=0,target=0;
+function resize(){renderer.setSize(host.clientWidth,host.clientHeight,false);}
+new ResizeObserver(resize).observe(host);resize();
+window.addEventListener('pointermove',e=>{
+ const r=host.getBoundingClientRect();
+ tx=(e.clientX-r.left)/r.width-.5;ty=.5-(e.clientY-r.top)/r.height;
+ target=Math.abs(tx)<.55&&Math.abs(ty)<.55?1:0;
+});
+window.addEventListener('blur',()=>target=0);
+function frame(t){
+ mx+=(tx-mx)*.09;my+=(ty-my)*.09;strength+=(target-strength)*.055;
+ for(let i=0;i<pos.count;i++){
+ const x=base[i*3],y=base[i*3+1],u=x/.47,v=(y+.47)/.94;
+ const sag=.038*(1-u*u)*v;
+ const d=(x-mx)**2+(y-my)**2;
+ const wave=Math.exp(-d*13)*strength;
+ const edge=Math.max(0,1-u*u);
+ pos.setXYZ(i,x+wave*.045*Math.sin((y-my)*9)*edge,y-sag+wave*.055*Math.sin((x-mx)*8+t*.001)*edge,0);
+ }
+ pos.needsUpdate=true;renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
 </html>
