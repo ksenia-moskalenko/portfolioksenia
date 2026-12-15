@@ -238,7 +238,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.domElement.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;filter:grayscale(1);';
 host.style.pointerEvents='auto';
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(35,1,.1,20);
-const nx=40,ny=60, W=.8,H=1.24;
+const nx=48,ny=72, W=.8,H=1.24;
 const geometry=new THREE.PlaneGeometry(W,H,nx,ny);
 const texture=await new THREE.TextureLoader().loadAsync(img.src);
 texture.colorSpace=THREE.SRGBColorSpace;
@@ -251,7 +251,7 @@ const pos=geometry.attributes.position, p=[],old=[],rest=[],links=[];
 for(let i=0;i<pos.count;i++){const v=new THREE.Vector3().fromBufferAttribute(pos,i);rest.push(v.clone());v.y-=.035*(1-(v.x/(W/2))**2);v.z=.009*Math.sin(v.x*24)*Math.sin((H/2-v.y)*3);p.push(v);old.push(v.clone());}
 const pinned=i=>i===0||i===nx;
 function link(a,b,k){links.push([a,b,rest[a].distanceTo(rest[b]),k]);}
-for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){let i=y*(nx+1)+x;if(x<nx)link(i,i+1,1);if(y<ny)link(i,i+nx+1,1);if(x<nx&&y<ny){link(i,i+nx+2,.65);link(i+1,i+nx+1,.65);}if(x<nx-1)link(i,i+2,.12);if(y<ny-1)link(i,i+2*(nx+1),.12);}
+for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){let i=y*(nx+1)+x;if(x<nx)link(i,i+1,1);if(y<ny)link(i,i+nx+1,1);if(x<nx&&y<ny){link(i,i+nx+2,.65);link(i+1,i+nx+1,.65);}if(x<nx-1)link(i,i+2,.055);if(y<ny-1)link(i,i+2*(nx+1),.055);}
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;const vw=window.innerWidth,vh=window.innerHeight;renderer.setSize(vw,vh,false);camera.aspect=vw/vh;camera.position.z=Math.max(H,W/(w/h))*vh/h/(.84*2*Math.tan(THREE.MathUtils.degToRad(17.5)));camera.updateProjectionMatrix();alignCamera();}
 function alignCamera(){const r=host.getBoundingClientRect(),vh=window.innerHeight,vw=window.innerWidth;const units=2*camera.position.z*Math.tan(THREE.MathUtils.degToRad(17.5))/vh;camera.position.x=(vw/2-r.left-r.width/2)*units;camera.position.y=(r.top+r.height/2-vh/2)*units;}
 window.addEventListener('resize',resize);
@@ -259,15 +259,15 @@ new ResizeObserver(resize).observe(host);resize();
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),pointer=new THREE.Vector3(),start=new THREE.Vector3(),delta=new THREE.Vector3();let grab=-1,weights=[],active=false,hover=false;
 function locate(e){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);ray.ray.intersectPlane(plane,pointer);}
 window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0||e.target.closest('a'))return;alignCamera();locate(e);let best=.12;grab=-1;for(let i=0;i<p.length;i++){if(pinned(i))continue;const d=Math.hypot(p[i].x-pointer.x,p[i].y-pointer.y);if(d<best){best=d;grab=i;}}if(grab<0)return;active=true;start.copy(pointer);weights=p.map(v=>Math.exp(-(v.distanceTo(p[grab])**2)/.018));e.preventDefault();});
-window.addEventListener('pointermove',e=>{locate(e);hover=true;});
+window.addEventListener('pointermove',e=>{alignCamera();locate(e);hover=Math.abs(pointer.x)<W*.65&&Math.abs(pointer.y)<H*.65;});
 renderer.domElement.addEventListener('pointerleave',()=>hover=false);
 function release(){active=false;grab=-1;}
 window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);renderer.domElement.addEventListener('lostpointercapture',release);
-let last=0,acc=0;const dt=1/90;
+let last=0,acc=0;const dt=1/120;
 function step(t){
-for(let i=0;i<p.length;i++){if(pinned(i)){p[i].copy(rest[i]);old[i].copy(rest[i]);continue;}const v=p[i],o=old[i],vx=(v.x-o.x)*.965,vy=(v.y-o.y)*.965,vz=(v.z-o.z)*.965;o.copy(v);v.x+=vx;v.y+=vy-.7*dt*dt;v.z+=vz+(.13*Math.sin(t*1.7+v.y*5+v.x*8)-v.z*.35)*dt*dt;if(hover&&!active){const d=(v.x-pointer.x)**2+(v.y-pointer.y)**2;v.z+=.5*Math.exp(-d*45)*dt*dt;}}
-if(active&&grab>=0){delta.copy(pointer).sub(start);const target=rest[grab].clone().add(delta);target.z=.18+Math.min(.22,delta.length()*.45);const g=p[grab];const dx=(target.x-g.x)*.18,dy=(target.y-g.y)*.18,dz=(target.z-g.z)*.18;for(let i=0;i<p.length;i++)if(!pinned(i)){const w=weights[i];p[i].x+=dx*w;p[i].y+=dy*w;p[i].z+=dz*w;}}
-for(let iter=0;iter<7;iter++)for(const [a,b,len,k] of links){const A=p[a],B=p[b],x=B.x-A.x,y=B.y-A.y,z=B.z-A.z,d=Math.hypot(x,y,z);if(d<1e-8)continue;const wa=pinned(a)?0:1,wb=pinned(b)?0:1;if(!wa&&!wb)continue;const f=(d-len)/d*k/(wa+wb);A.x+=x*f*wa;A.y+=y*f*wa;A.z+=z*f*wa;B.x-=x*f*wb;B.y-=y*f*wb;B.z-=z*f*wb;}
+for(let i=0;i<p.length;i++){if(pinned(i)){p[i].copy(rest[i]);old[i].copy(rest[i]);continue;}const v=p[i],o=old[i],vx=(v.x-o.x)*.975,vy=(v.y-o.y)*.975,vz=(v.z-o.z)*.975;o.copy(v);const speed=Math.hypot(vx,vy,vz),limit=Math.min(1,.018/Math.max(speed,1e-8));v.x+=vx*limit;v.y+=vy*limit-.7*dt*dt;v.z+=vz*limit+((.12+.65*Math.pow(THREE.MathUtils.clamp((H/2-rest[i].y)/H,0,1),2))*(Math.sin(t*2.4+v.y*8+v.x*11)+.35*Math.sin(t*4.1-v.x*19+v.y*12))-v.z*.55)*dt*dt;if(hover&&!active){const d=(v.x-pointer.x)**2+(v.y-pointer.y)**2;v.z+=.5*Math.exp(-d*45)*dt*dt;}}
+if(active&&grab>=0){delta.copy(pointer).sub(start);delta.clampLength(0,.65);const target=rest[grab].clone().add(delta);target.z=.24+Math.min(.25,delta.length()*.55);const g=p[grab];const pull=target.clone().sub(g).multiplyScalar(.16).clampLength(0,.018);const dx=pull.x,dy=pull.y,dz=pull.z;for(let i=0;i<p.length;i++)if(!pinned(i)){const w=weights[i];p[i].x+=dx*w;p[i].y+=dy*w;p[i].z+=dz*w;}}
+for(let iter=0;iter<10;iter++)for(const [a,b,len,k] of links){const A=p[a],B=p[b],x=B.x-A.x,y=B.y-A.y,z=B.z-A.z,d=Math.hypot(x,y,z);if(d<1e-8)continue;const wa=pinned(a)?0:1,wb=pinned(b)?0:1;if(!wa&&!wb)continue;const f=(d-len)/d*k/(wa+wb);A.x+=x*f*wa;A.y+=y*f*wa;A.z+=z*f*wa;B.x-=x*f*wb;B.y-=y*f*wb;B.z-=z*f*wb;}
 }
 function frame(ms){const t=ms*.001;acc+=Math.min(.045,last?t-last:dt);last=t;while(acc>=dt){step(t);acc-=dt;}for(let i=0;i<p.length;i++)pos.setXYZ(i,p[i].x,p[i].y,p[i].z);pos.needsUpdate=true;geometry.computeVertexNormals();alignCamera();renderer.render(scene,camera);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
