@@ -299,6 +299,6 @@ frame(performance.now());
 }
 </script>
 <script>
-(()=>{const g=document.querySelector('.ns-gallery'),im=g.querySelector('img'),count=g.querySelector('[aria-live]'),buttons=g.querySelectorAll('button');const paths=['01.webp','02.gif','03.webp','04.webp','05.webp','06.webp','07.webp','08.webp','09.webp'].map(x=>'images/nsstudio/'+x);let i=0;function show(){im.src=paths[i];count.textContent=String(i+1).padStart(2,'0')+' / 09';}im.addEventListener('load',()=>{g.hidden=false;});buttons.forEach((b,j)=>b.addEventListener('click',()=>{i=(i+(j?1:8))%9;show();}));show();})();
+(()=>{const g=document.querySelector('.ns-gallery'),im=g.querySelector('img'),count=g.querySelector('[aria-live]'),buttons=g.querySelectorAll('button');const paths=['01.webp','02.gif','03.webp','04.webp','05.webp','06.webp','07.webp','08.webp','09.webp'].map(x=>'images/'+x);let i=0;function show(){im.src=paths[i];count.textContent=String(i+1).padStart(2,'0')+' / 09';}im.addEventListener('load',()=>{g.hidden=false;});buttons.forEach((b,j)=>b.addEventListener('click',()=>{i=(i+(j?1:8))%9;show();}));show();})();
 </script></body>
 </html>
