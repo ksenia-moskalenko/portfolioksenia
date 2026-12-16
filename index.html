@@ -79,7 +79,7 @@ body {font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;}
 .project[data-index="6"]{--start:4;--row:6;}
 .project[data-index="7"]{--start:6;--row:7;}
 @media(max-width:750px){.projects{padding:50px 20px 0;}.project-list{column-gap:8px;row-gap:64px;padding-bottom:64px;}.project-list .project{grid-column:var(--mobile-start)/span 4;gap:8px;}.project[data-index="1"],.project[data-index="4"],.project[data-index="6"]{--mobile-start:2;}.project[data-index="2"],.project[data-index="7"]{--mobile-start:4;}.project[data-index="3"],.project[data-index="5"]{--mobile-start:1;}}
-</style>
+.project-list .project-gallery:has(.ns-gallery:not([hidden])){grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:20px;pointer-events:auto}.ns-gallery{grid-column:1/5;grid-row:1/3;min-width:0;pointer-events:auto}.ns-gallery img{display:block;width:100%;aspect-ratio: 1.414;object-fit:contain;object-position:left center}.ns-controls{display:flex;justify-content:space-between;margin-top:12px;font-size:14px}.ns-controls button{background:none;border:0;color:inherit;font:inherit;padding:4px 12px;cursor:pointer}.project-gallery:has(.ns-gallery:not([hidden])) .project-num{grid-column:5;grid-row:1}.project-gallery:has(.ns-gallery:not([hidden])) .project-link{grid-column:6/8;grid-row:1}@media(max-width:750px){.ns-gallery{grid-column:1/8;grid-row:2}.project-gallery:has(.ns-gallery:not([hidden])) .project-num{grid-column:1}.project-gallery:has(.ns-gallery:not([hidden])) .project-link{grid-column:2/8}}</style>
   </head>
   <body>
     <!-- Кастомный курсор -->
@@ -107,10 +107,11 @@ body {font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;}
       <div class="projects-sticky">
         <div class="project-list" id="projectList">
           <!-- 01 -->
-          <div class="project" data-index="1">
+          <div class="project project-gallery" data-index="1">
+<div class="ns-gallery" hidden><img alt="NS Studio project slide"><div class="ns-controls"><span aria-live="polite">01 / 09</span><div><button type="button" aria-label="Previous slide">←</button><button type="button" aria-label="Next slide">→</button></div></div></div>
             <span class="project-num">(01)</span>
             <a
-              href="#"
+              href="https://deziiign.com/project/n-786d0cf14020402fb2a99bdcbcd6eed3" target="_blank" rel="noopener noreferrer"
               class="project-link"
               data-image="img1.jpg"
             >
@@ -297,5 +298,7 @@ function frame(ms){const t=ms*.001;acc+=Math.min(.045,last?t-last:dt);last=t;whi
 frame(performance.now());
 }
 </script>
-</body>
+<script>
+(()=>{const g=document.querySelector('.ns-gallery'),im=g.querySelector('img'),count=g.querySelector('[aria-live]'),buttons=g.querySelectorAll('button');const paths=['01.webp','02.gif','03.webp','04.webp','05.webp','06.webp','07.webp','08.webp','09.webp'].map(x=>'images/nsstudio/'+x);let i=0;function show(){im.src=paths[i];count.textContent=String(i+1).padStart(2,'0')+' / 09';}im.addEventListener('load',()=>{g.hidden=false;});buttons.forEach((b,j)=>b.addEventListener('click',()=>{i=(i+(j?1:8))%9;show();}));show();})();
+</script></body>
 </html>
